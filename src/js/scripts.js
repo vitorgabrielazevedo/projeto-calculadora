@@ -2,6 +2,9 @@ const btns = document.querySelectorAll("#teclado-container button");
 const operacaoAnterior = document.querySelector("#operacao-anterior");
 const valorAtual = document.querySelector("#valor-atual");
 
+// Variável de estado
+let calculoRealizado = false;
+
 const realizarCalculo = (n1, op, n2) => {
     switch (op) {
         case "+":
@@ -28,6 +31,12 @@ const extrairParametros = () => {
     return { numAnterior, operador, numAtual, resultado };
 };
 
+const tratarErro = () => {
+    valorAtual.innerText = "Erro";
+    operacaoAnterior.innerText = "";
+    calculoRealizado = false;
+};
+
 btns.forEach((btn) =>
     btn.addEventListener("click", (e) => {
         const valor = e.target.innerText;
@@ -38,6 +47,12 @@ btns.forEach((btn) =>
                 valorAtual.innerText === "Erro"
             ) {
                 valorAtual.innerHTML = valor;
+
+                if (calculoRealizado) {
+                    operacaoAnterior.innerText = "";
+                }
+
+                calculoRealizado = false; // Reseta a variável
             } else {
                 valorAtual.innerHTML += valor;
             }
@@ -45,12 +60,11 @@ btns.forEach((btn) =>
 
         if (e.target.classList.contains("operador") && valor !== "=") {
             // Verifica se tem operação pendente
-            if (operacaoAnterior.innerText !== "") {
+            if (operacaoAnterior.innerText !== "" && !calculoRealizado) {
                 const { resultado } = extrairParametros();
 
                 if (resultado === "Erro") {
-                    valorAtual.innerText = "Erro";
-                    operacaoAnterior.innerText = "";
+                    tratarErro();
                     return; // Para a execução para não continuar a conta
                 }
 
@@ -60,6 +74,27 @@ btns.forEach((btn) =>
             }
 
             valorAtual.innerText = "0";
+            calculoRealizado = false; // Reseta a variável
+        }
+
+        if (valor === "=") {
+            if (
+                operacaoAnterior.innerText !== "" &&
+                valorAtual.innerText !== "" &&
+                !calculoRealizado
+            ) {
+                const { numAnterior, operador, numAtual, resultado } =
+                    extrairParametros();
+
+                if (resultado === "Erro") {
+                    tratarErro();
+                    return;
+                }
+
+                operacaoAnterior.innerText = `${numAnterior} ${operador} ${numAtual}`;
+                valorAtual.innerText = resultado;
+                calculoRealizado = true; // Conta finalizada
+            }
         }
     }),
 );
