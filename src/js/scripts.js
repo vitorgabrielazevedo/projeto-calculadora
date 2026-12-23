@@ -21,16 +21,21 @@ const realizarCalculo = (n1, op, n2) => {
 };
 
 const converterParaNumero = (texto) => {
-    return parseFloat(texto.replace(",", "."));
+    const textoLimpo = texto.replaceAll(".", "").replace(",", ".");
+
+    return parseFloat(textoLimpo);
 };
 
-const formatarParaVirgula = (valor) => {
+const formatarParaExibicao = (valor) => {
     if (valor === "Erro" || valor === undefined) return valor;
 
     // Limita um número a 8 casas decimais
     const valorArredondado = parseFloat(Number(valor).toFixed(8));
 
-    return valorArredondado.toString().replace(".", ",");
+    // Formata no padrão brasileiro
+    return valorArredondado.toLocaleString("pt-BR", {
+        maximumFractionDigits: 8,
+    });
 };
 
 const extrairParametros = () => {
@@ -45,7 +50,7 @@ const extrairParametros = () => {
         numAnterior: op[0],
         operador,
         numAtual: valorAtual.innerText,
-        resultado: formatarParaVirgula(resultadoNumerico),
+        resultado: formatarParaExibicao(resultadoNumerico),
     };
 };
 
@@ -53,6 +58,27 @@ const tratarErro = () => {
     valorAtual.innerText = "Erro";
     operacaoAnterior.innerText = "";
     calculoRealizado = false;
+};
+
+const formatarDigitacao = (texto) => {
+    if (texto === "Erro" || texto === "") return texto;
+
+    const partes = texto.split(",");
+
+    const parteInteiraLimpa = partes[0].replaceAll(".", "");
+
+    if (parteInteiraLimpa === "") return;
+
+    const parteInteiraFormatada = parseInt(
+        parteInteiraLimpa,
+        10,
+    ).toLocaleString("pt-BR");
+
+    if (partes.length > 1) {
+        return `${parteInteiraFormatada},${partes[1]}`;
+    }
+
+    return parteInteiraFormatada;
 };
 
 btns.forEach((btn) =>
@@ -99,7 +125,8 @@ btns.forEach((btn) =>
 
                 calculoRealizado = false; // Reseta a variável
             } else {
-                valorAtual.innerText += valor;
+                const novoTexto = valorAtual.innerText + valor;
+                valorAtual.innerText = formatarDigitacao(novoTexto);
             }
         }
 
