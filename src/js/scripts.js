@@ -27,7 +27,10 @@ const converterParaNumero = (texto) => {
 const formatarParaVirgula = (valor) => {
     if (valor === "Erro" || valor === undefined) return valor;
 
-    return valor.toString().replace(".", ",");
+    // Limita um número a 8 casas decimais
+    const valorArredondado = parseFloat(Number(valor).toFixed(8));
+
+    return valorArredondado.toString().replace(".", ",");
 };
 
 const extrairParametros = () => {
