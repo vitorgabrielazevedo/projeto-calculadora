@@ -2,6 +2,9 @@ const btns = document.querySelectorAll("#teclado-container button");
 const operacaoAnterior = document.querySelector("#operacao-anterior");
 const valorAtual = document.querySelector("#valor-atual");
 
+// Constante
+const MAX_DIGITOS = 10;
+
 // Variável de estado
 let calculoRealizado = false;
 
@@ -86,6 +89,13 @@ btns.forEach((btn) =>
         const valor = e.target.innerText;
 
         if (e.target.classList.contains("numero")) {
+            // Limita o número escolhido a 10 casas no máximo
+            const quantAlgarismos = valorAtual.innerText
+                .replaceAll(".", "")
+                .replace(",", "").length;
+
+            if (quantAlgarismos >= MAX_DIGITOS && !calculoRealizado) return;
+
             // Verifica se o valor é "."
             if (valor === ",") {
                 // Se veio de "=", limpa a conta anterior e inicia com "0,"
