@@ -20,15 +20,30 @@ const realizarCalculo = (n1, op, n2) => {
     }
 };
 
+const converterParaNumero = (texto) => {
+    return parseFloat(texto.replace(",", "."));
+};
+
+const formatarParaVirgula = (valor) => {
+    if (valor === "Erro" || valor === undefined) return valor;
+
+    return valor.toString().replace(".", ",");
+};
+
 const extrairParametros = () => {
     const op = operacaoAnterior.innerText.split(" ");
-    const numAnterior = parseFloat(op[0]);
+    const numAnterior = converterParaNumero(op[0]);
     const operador = op[1];
-    const numAtual = parseFloat(valorAtual.innerText);
+    const numAtual = converterParaNumero(valorAtual.innerText);
 
-    const resultado = realizarCalculo(numAnterior, operador, numAtual);
+    const resultadoNumerico = realizarCalculo(numAnterior, operador, numAtual);
 
-    return { numAnterior, operador, numAtual, resultado };
+    return {
+        numAnterior: op[0],
+        operador,
+        numAtual: valorAtual.innerText,
+        resultado: formatarParaVirgula(resultadoNumerico),
+    };
 };
 
 const tratarErro = () => {
@@ -42,11 +57,38 @@ btns.forEach((btn) =>
         const valor = e.target.innerText;
 
         if (e.target.classList.contains("numero")) {
+            // Verifica se o valor é "."
+            if (valor === ",") {
+                // Se veio de "=", limpa a conta anterior e inicia com "0,"
+                if (calculoRealizado) {
+                    valorAtual.innerText = "0,";
+                    operacaoAnterior.innerText = "";
+                    calculoRealizado = false;
+                    return;
+                }
+
+                // Verifica se o número já tem ","
+                if (valorAtual.innerText.includes(",")) return;
+
+                if (
+                    valorAtual.innerText === "0" ||
+                    valorAtual.innerText === "," ||
+                    valorAtual.innerText === "Erro"
+                ) {
+                    valorAtual.innerText = "0,";
+                } else {
+                    valorAtual.innerText += ",";
+                }
+
+                return; // Para o código abaixo não ser executado
+            }
+
             if (
                 valorAtual.innerText === "0" ||
-                valorAtual.innerText === "Erro"
+                valorAtual.innerText === "Erro" ||
+                calculoRealizado
             ) {
-                valorAtual.innerHTML = valor;
+                valorAtual.innerText = valor;
 
                 if (calculoRealizado) {
                     operacaoAnterior.innerText = "";
@@ -54,7 +96,7 @@ btns.forEach((btn) =>
 
                 calculoRealizado = false; // Reseta a variável
             } else {
-                valorAtual.innerHTML += valor;
+                valorAtual.innerText += valor;
             }
         }
 
