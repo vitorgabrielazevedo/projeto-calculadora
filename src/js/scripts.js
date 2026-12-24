@@ -94,6 +94,33 @@ const limparVisor = () => {
     calculoRealizado = false;
 };
 
+const calcularPorcentagem = () => {
+    if (valorAtual.innerText === "Erro") return;
+
+    const numAtual = converterParaNumero(valorAtual.innerText);
+
+    // Verifica se não tem operação pendente
+    if (operacaoAnterior.innerText === "") {
+        const resultadoPorcentagem = numAtual / 100;
+        valorAtual.innerText = formatarParaExibicao(resultadoPorcentagem);
+        return;
+    }
+
+    const partes = operacaoAnterior.innerText.split(" ");
+    const numAnterior = converterParaNumero(partes[0]);
+    const operador = partes[1];
+
+    let valorPorcentagem = 0;
+
+    if (operador === "+" || operador === "-") {
+        valorPorcentagem = (numAnterior * numAtual) / 100;
+    } else {
+        valorPorcentagem = numAtual / 100;
+    }
+
+    valorAtual.innerText = formatarParaExibicao(valorPorcentagem);
+};
+
 btns.forEach((btn) =>
     btn.addEventListener("click", (e) => {
         const valor = e.target.innerText;
@@ -211,6 +238,10 @@ btns.forEach((btn) =>
 
         if (valor === "C") {
             limparVisor();
+        }
+
+        if (valor === "%") {
+            calcularPorcentagem();
         }
     }),
 );
