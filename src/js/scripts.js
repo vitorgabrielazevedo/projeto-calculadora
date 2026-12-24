@@ -88,6 +88,12 @@ const removerUltimoDigito = (texto) => {
     return texto.slice(0, -1);
 };
 
+const limparVisor = () => {
+    valorAtual.innerText = "0";
+    operacaoAnterior.innerText = "";
+    calculoRealizado = false;
+};
+
 btns.forEach((btn) =>
     btn.addEventListener("click", (e) => {
         const valor = e.target.innerText;
@@ -185,8 +191,7 @@ btns.forEach((btn) =>
 
         if (valor === "DEL") {
             if (calculoRealizado || valorAtual.innerText === "") {
-                valorAtual.innerText = "0";
-                calculoRealizado = false;
+                limparVisor();
                 return;
             }
 
@@ -202,6 +207,10 @@ btns.forEach((btn) =>
             }
 
             valorAtual.innerText = formatarDigitacao(novoTexto);
+        }
+
+        if (valor === "C") {
+            limparVisor();
         }
     }),
 );
