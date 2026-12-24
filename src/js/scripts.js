@@ -84,6 +84,10 @@ const formatarDigitacao = (texto) => {
     return parteInteiraFormatada;
 };
 
+const removerUltimoDigito = (texto) => {
+    return texto.slice(0, -1);
+};
+
 btns.forEach((btn) =>
     btn.addEventListener("click", (e) => {
         const valor = e.target.innerText;
@@ -177,6 +181,27 @@ btns.forEach((btn) =>
                 valorAtual.innerText = resultado;
                 calculoRealizado = true; // Conta finalizada
             }
+        }
+
+        if (valor === "DEL") {
+            if (calculoRealizado || valorAtual.innerText === "") {
+                valorAtual.innerText = "0";
+                calculoRealizado = false;
+                return;
+            }
+
+            if (valorAtual.innerText.length <= 1) {
+                valorAtual.innerText = "0";
+                return;
+            }
+
+            let novoTexto = removerUltimoDigito(valorAtual.innerText);
+
+            if (novoTexto === "") {
+                novoTexto = "0";
+            }
+
+            valorAtual.innerText = formatarDigitacao(novoTexto);
         }
     }),
 );
